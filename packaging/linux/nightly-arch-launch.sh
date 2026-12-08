@@ -3,7 +3,7 @@
 # package never reads or writes stable's settings, window state or recovery copies.
 set -eu
 
-real_bin="$(dirname "$0")/.materialcraft-nightly/materialcraft"
+real_bin="$(dirname "$0")/.materialcraft-nightly/ae-material"
 case "${1-}" in
   # The Launcher already named the profile (its version query does too), in either accepted order;
   # never pass it a second pair. A plain version or help query is answered without any profile.

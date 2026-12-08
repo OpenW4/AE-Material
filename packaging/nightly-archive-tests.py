@@ -29,10 +29,10 @@ class ArchivePolicy(unittest.TestCase):
         self.stage = self.root / "stage"
         self.stage.mkdir()
         self.output = self.root / "nightly.tar.gz"
-        self.required = {"materialcraft", "materialcraft-bin", "materialcraft-nightly.png", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "ATTRIBUTION.md"}
+        self.required = {"ae-material", "materialcraft-bin", "materialcraft-nightly.png", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "ATTRIBUTION.md"}
         for name in self.required:
             (self.stage / name).write_bytes(b"generated fixture: " + name.encode())
-        (self.stage / "materialcraft").chmod(0o755)
+        (self.stage / "ae-material").chmod(0o755)
 
     def test_flat_regular_ustar_with_all_notices(self):
         (self.stage / "OFL-Font.txt").write_text("generated fixture license", encoding="utf-8")
@@ -40,7 +40,7 @@ class ArchivePolicy(unittest.TestCase):
         with tarfile.open(self.output) as archive:
             self.assertEqual({m.name for m in archive}, self.required | {"OFL-Font.txt"})
             self.assertTrue(all(m.isfile() and not m.pax_headers for m in archive))
-            self.assertEqual(archive.extractfile("materialcraft").read(), (self.stage / "materialcraft").read_bytes())
+            self.assertEqual(archive.extractfile("ae-material").read(), (self.stage / "ae-material").read_bytes())
         with gzip.open(self.output, "rb") as stream:
             while (header := stream.read(512)) != bytes(512):
                 self.assertEqual(len(header), 512)
@@ -60,7 +60,7 @@ class ArchivePolicy(unittest.TestCase):
                 (self.stage / name).write_bytes(content)
 
     def test_unexpected_cli_portable_or_installer_member_refuses(self):
-        for name in ["materialcraft-cli", "portable.txt", "materialcraft.desktop"]:
+        for name in ["ae-material-cli", "portable.txt", "ae-material.desktop"]:
             with self.subTest(name=name):
                 bad = self.stage / name
                 bad.write_bytes(b"generated fixture")

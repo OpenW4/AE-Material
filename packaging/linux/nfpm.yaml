@@ -13,14 +13,14 @@ release: 1
 section: graphics
 priority: optional
 maintainer: ${MATERIALCRAFT_MAINTAINER}
-vendor: Learning Machines LLC
-homepage: https://getartcraft.com/apps/materialcraft
+vendor: OpenW4
+homepage: https://github.com/OpenW4/AE-Material
 license: MIT OR Apache-2.0
 description: |-
   Open-source, native node-based procedural material designer. Builds tileable PBR
   materials from noises, patterns and filters in a node graph with live 2D and 3D
   previews, and exports texture maps for game engines.
-  Includes materialcraft-cli, a headless graph cooker and command runner.
+  Includes ae-material-cli, a headless graph cooker and command runner.
 
 # The binaries link only glibc and libgcc_s directly. Windowing (X11/Wayland, xkbcommon) and the
 # GPU (Vulkan, EGL/GL) are loaded at runtime with dlopen, so they aren't ELF NEEDED entries and

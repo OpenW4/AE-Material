@@ -67,9 +67,11 @@ mod window_controls;
 /// update prompt shows
 #[cfg(not(target_arch = "wasm32"))]
 pub const UPDATE_APP: craft_update::app::App = craft_update::app::App {
-    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.materialcraft.png")),
+    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/org.openw4.aematerial.png")),
     accent: Some([0x17, 0x8a, 0x9c]),
-    ..craft_update::app::App::new("materialcraft", "MaterialCraft", "Procedural material design", "storytold/materialcraft")
+    developer: "OpenW4",
+    bundle_id_override: Some(os_window::APP_ID),
+    ..craft_update::app::App::new("ae-material", "AE-Material", "Procedural material design", "OpenW4/AE-Material")
 };
 
 pub use control::ControlRequest;

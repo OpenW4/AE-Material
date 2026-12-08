@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- shared-mime-info definitions for MaterialCraft's package format.
+<!-- shared-mime-info definitions for AE-Material's package format.
      Installed to /usr/share/mime/packages/ (update-mime-database runs on install). -->
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
-  <mime-type type="application/x-materialcraft">
-    <comment>MaterialCraft package</comment>
+  <mime-type type="application/x-ae-material">
+    <comment>AE-Material package</comment>
     <sub-class-of type="application/zip"/>
-    <icon name="ai.storyteller.materialcraft"/>
+    <icon name="org.openw4.aematerial"/>
     <glob pattern="*.mcraft" weight="60"/>
   </mime-type>
 </mime-info>

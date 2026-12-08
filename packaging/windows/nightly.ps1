@@ -15,11 +15,11 @@ function Get-NightlyArchiveSpec([string] $Version, [string] $Arch) {
   if ($Arch -ne 'x64') { throw 'nightly-v1 supports only Windows x86_64' }
   if (-not $Version -or $Version -cnotmatch '^\d+\.\d+\.\d+-nightly\.\d{8}\.\d+\.\d+\.g[0-9a-f]{12}\z') { throw 'invalid nightly artifact version' }
   return @{
-    Archive = "materialcraft-$Version-windows-x86_64-nightly.zip"
-    UnsignedArchive = "materialcraft-$Version-windows-x86_64-nightly.unsigned.zip"
-    Executables = @('materialcraft.exe')
+    Archive = "ae-material-$Version-windows-x86_64-nightly.zip"
+    UnsignedArchive = "ae-material-$Version-windows-x86_64-nightly.unsigned.zip"
+    Executables = @('ae-material.exe')
     Channel = 'nightly-v1'
-    AppId = 'ai.storyteller.materialcraft.nightly-v1'
+    AppId = 'org.openw4.aematerial.nightly-v1'
   }
 }
 
@@ -45,7 +45,7 @@ function Get-NightlySourceState([string] $RepositoryRoot) {
 }
 
 function Assert-NightlyFlavor([string] $ProductName, [string] $VersionOutput, [string] $ExpectedVersion) {
-  if ($ProductName -ne 'MaterialCraft Nightly' -or $VersionOutput -cne "MaterialCraft $ExpectedVersion (nightly-v1)") {
+  if ($ProductName -ne 'AE-Material Nightly' -or $VersionOutput -cne "AE-Material $ExpectedVersion (nightly-v1)") {
     throw 'the executable is not the compiled nightly-v1 flavor'
   }
 }
@@ -93,7 +93,7 @@ try {
 $Source = Get-NightlySourceState $Root
 try { Assert-NightlySource $Version $env:MATERIALCRAFT_BUILD_SHA $env:MATERIALCRAFT_BUILD_DATE $Source.Head $Source.Status }
 catch { throw "source changed during the build: $_" }
-$Exe = Join-Path $TargetDir "$Target\release\materialcraft.exe"
+$Exe = Join-Path $TargetDir "$Target\release\ae-material.exe"
 $pe = [System.IO.File]::ReadAllBytes($Exe)
 if ($pe.Length -lt 64) { throw 'truncated nightly PE executable' }
 $offset = [BitConverter]::ToInt32($pe, 0x3C)
@@ -105,14 +105,14 @@ $VersionInfo = (Get-Item -LiteralPath $Exe).VersionInfo
 $ProductName = $VersionInfo.ProductName
 if ($VersionInfo.ProductVersion -cne $Version) { throw 'nightly PE ProductVersion differs from the feed identity' }
 # Check the embedded build flavor before invoking even the side-effect-free version query.
-if ($ProductName -ne 'MaterialCraft Nightly') { throw 'nightly executable is missing the embedded build flavor' }
+if ($ProductName -ne 'AE-Material Nightly') { throw 'nightly executable is missing the embedded build flavor' }
 $VersionOutput = (& $Exe --version | Out-String).Trim()
 if ($LASTEXITCODE -ne 0) { throw 'nightly --version query failed' }
 Assert-NightlyFlavor $ProductName $VersionOutput $Version
 $Stage = Join-Path $TargetDir 'windows-package\nightly-v1-x86_64'
 if (Test-Path -LiteralPath $Stage) { Remove-Item -LiteralPath $Stage -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $Stage | Out-Null
-Copy-Item -LiteralPath $Exe -Destination (Join-Path $Stage 'materialcraft.exe')
+Copy-Item -LiteralPath $Exe -Destination (Join-Path $Stage 'ae-material.exe')
 # Signing happens only in the separate trusted step, using sign.ps1 -Required.
 # The intermediate's filename cannot satisfy the feed-ready archive contract.
 Copy-NightlyNotices $Root $env:CRAFT_FONTS_DIR $Stage
@@ -126,7 +126,7 @@ Compress-Archive -Path (Join-Path $Stage '*') -DestinationPath $Zip
 $Archive = [System.IO.Compression.ZipFile]::OpenRead($Zip)
 try {
   $Names = @($Archive.Entries | ForEach-Object { $_.FullName })
-  if ('materialcraft.exe' -notin $Names -or 'materialcraft-cli.exe' -in $Names -or 'portable.txt' -in $Names) {
+  if ('ae-material.exe' -notin $Names -or 'ae-material-cli.exe' -in $Names -or 'portable.txt' -in $Names) {
     throw 'nightly ZIP payload violates the GUI-only profile contract'
   }
 } finally { $Archive.Dispose() }

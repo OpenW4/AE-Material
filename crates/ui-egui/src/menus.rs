@@ -31,7 +31,7 @@ pub(crate) const EXPLORER_RESOURCE: &[(&str, &str)] = &[("Add to graph", "graph.
 pub(crate) use crate::explorer::explorer_row::ExplorerRow;
 use ExplorerRow::{Item, Separator, Sub};
 
-/// Linking keeps a resource outside the package; MaterialCraft only embeds resources so far
+/// Linking keeps a resource outside the package; AE-Material only embeds resources so far
 pub(crate) const EXPLORER_LINK: &[(&str, &str)] = &[("Bitmap", ""), ("Vector graphics", "")];
 pub(crate) const EXPLORER_SEND_TO: &[(&str, &str)] = &[("TextureCraft", "file.sendToTextureCraft")];
 /// Explorer actions that wrap engine commands or the operating system: computing every output,
@@ -159,22 +159,22 @@ pub const CATALOG: &[MenuItem] = &[
     it("Help", "Automation documentation...", "ui.help.automation", None),
     it("Help", "Shortcuts list...", "ui.help.shortcuts", None),
     sep("Help"),
-    it("Help", "Community (Discord)...", "ui.help.discord", None),
+    it("Help", "GitHub Discussions...", "ui.help.discord", None),
     it("Help", "Report a bug...", "ui.help.bug", None),
     #[cfg(not(target_arch = "wasm32"))]
     it("Help", "Export log...", "ui.help.exportLog", None),
     it("Help", "Give feedback...", "ui.help.feedback", None),
     it("Help", "Troubleshooting...", "ui.help.troubleshooting", None),
     sep("Help"),
-    it("Help", "All Craft apps...", "ui.help.apps", None),
-    it("Help", "ArtCraft website...", "ui.help.website", None),
+    it("Help", "OpenW4 projects...", "ui.help.apps", None),
+    it("Help", "AE-Material on GitHub...", "ui.help.website", None),
     sep("Help"),
     it("Help", "Home screen...", "ui.home", None),
     it("Help", "What's new...", "ui.help.news", None),
     sep("Help"),
     #[cfg(not(target_arch = "wasm32"))]
     it("Help", "Check for updates...", "ui.help.checkForUpdates", None),
-    it("Help", "About MaterialCraft...", "ui.about", None),
+    it("Help", "About AE-Material...", "ui.about", None),
 ];
 
 fn is_ui(id: &str) -> bool {
@@ -460,7 +460,7 @@ pub fn shortcuts(app: &mut MaterialCraftApp, ctx: &egui::Context) {
         return;
     }
 
-    // A plain Escape no widget of MaterialCraft's took is the window's cancel: it runs the Escape shortcuts
+    // A plain Escape no widget of AE-Material's took is the window's cancel: it runs the Escape shortcuts
     if crate::framework::take_window_cancel(ctx) {
         let held = craft_ui::runtime::keys::escape_mods(ctx).unwrap_or_default();
         let modifiers = egui::Modifiers { shift: held.shift, alt: held.alt, ..Default::default() };

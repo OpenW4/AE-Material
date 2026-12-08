@@ -1,8 +1,8 @@
-//! The app id every MaterialCraft OS window carries, and the channel's name. The desktop app
+//! The app id every AE-Material OS window carries, and the channel's name. The desktop app
 //! selects the identity before any window exists; nothing outside the Launcher protocol can.
 
 /// Matches the stable `.desktop` file and hicolor icon name, so Wayland docks pick up the icon.
-pub const APP_ID: &str = "ai.storyteller.materialcraft";
+pub const APP_ID: &str = "org.openw4.aematerial";
 
 /// Immutable startup identity. The desktop selects it before any UI service is created.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -31,7 +31,7 @@ pub fn identity() -> LaunchIdentity {
 pub const fn id_for(identity: LaunchIdentity) -> &'static str {
     match identity {
         LaunchIdentity::Stable => APP_ID,
-        LaunchIdentity::NightlyV1 => "ai.storyteller.materialcraft.nightly-v1",
+        LaunchIdentity::NightlyV1 => "org.openw4.aematerial.nightly-v1",
     }
 }
 
@@ -41,8 +41,8 @@ pub fn app_id() -> &'static str {
 
 pub const fn name_for(identity: LaunchIdentity) -> &'static str {
     match identity {
-        LaunchIdentity::Stable => "MaterialCraft",
-        LaunchIdentity::NightlyV1 => "MaterialCraft Nightly",
+        LaunchIdentity::Stable => "AE-Material",
+        LaunchIdentity::NightlyV1 => "AE-Material Nightly",
     }
 }
 

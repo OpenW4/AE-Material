@@ -29,10 +29,10 @@ pub(super) struct PreviewDiskCache {
 impl PreviewDiskCache {
     pub fn configured(settings: PreviewCacheSettings) -> Option<Self> {
         // Only an explicit override may enable persistence in scripted runs
-        let root = match std::env::var_os("MATERIALCRAFT_CACHE_DIR") {
+        let root = match std::env::var_os("AE_MATERIAL_CACHE_DIR") {
             Some(path) if path.is_empty() => return None,
             Some(path) => PathBuf::from(path),
-            None if cfg!(test) || std::env::var_os("MATERIALCRAFT_NO_PREFS").is_some() => return None,
+            None if cfg!(test) || std::env::var_os("AE_MATERIAL_NO_PREFS").is_some() => return None,
             // A Nightly profile owns its previews, never the stable per-user cache.
             None if crate::data_root::root().is_some() => crate::data_root::sub("cache")?,
             // The shared resolver honors redirected Windows profiles and absolute XDG paths

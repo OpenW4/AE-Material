@@ -47,13 +47,13 @@ fn failed_profile_preparation_does_not_start_with_stable() {
 #[test]
 fn materialcraft_profile_spec_preserves_fencing_configuration() {
     let spec = spec();
-    assert_eq!(spec.app_id, "materialcraft");
-    assert_eq!(spec.display_name, "MaterialCraft");
-    assert_eq!(spec.stable_dir_names, &["materialcraft", "MaterialCraft"]);
-    assert_eq!(spec.stable_package_id, "ai.storyteller.materialcraft");
-    assert_eq!(spec.nightly_package_id, "ai.storyteller.materialcraft.nightly");
+    assert_eq!(spec.app_id, "ae-material");
+    assert_eq!(spec.display_name, "AE-Material");
+    assert_eq!(spec.stable_dir_names, &["ae-material", "AE-Material"]);
+    assert_eq!(spec.stable_package_id, "org.openw4.aematerial");
+    assert_eq!(spec.nightly_package_id, "org.openw4.aematerial.nightly");
     assert_eq!(spec.profile_root_env, None);
-    assert_eq!(spec.forbidden_env_vars, &["MATERIALCRAFT_DATA_DIR", "MATERIALCRAFT_CACHE_DIR", "MATERIALCRAFT_NO_PREFS"]);
+    assert_eq!(spec.forbidden_env_vars, &["AE_MATERIAL_DATA_DIR", "AE_MATERIAL_CACHE_DIR", "AE_MATERIAL_NO_PREFS"]);
     assert_eq!(spec.portable_markers, &["portable.txt"]);
     assert_eq!(spec.folder_only_entries, &[RECOVERY, "cache", "cache/previews"]);
 }
@@ -70,24 +70,24 @@ fn extra_forbidden_roots_include_documents_and_platform_boundaries() {
         env.insert("ProgramFiles".into(), fixture.path().join("ProgramFiles").into_os_string());
     }
     let spec = spec_with_env(&|key| env.get(key).cloned());
-    assert!(spec.extra_forbidden_roots.contains(&home.join("Documents").join("MaterialCraft")));
+    assert!(spec.extra_forbidden_roots.contains(&home.join("Documents").join("AE-Material")));
     #[cfg(all(unix, not(target_os = "macos")))]
     {
-        assert!(spec.extra_forbidden_roots.contains(&PathBuf::from("/usr/bin/materialcraft")));
-        assert!(spec.extra_forbidden_roots.contains(&PathBuf::from("/usr/local/bin/materialcraft")));
-        assert!(spec.extra_forbidden_roots.contains(&PathBuf::from("/opt/materialcraft")));
-        assert!(spec.extra_forbidden_roots.contains(&home.join(".var/app/ai.storyteller.materialcraft")));
+        assert!(spec.extra_forbidden_roots.contains(&PathBuf::from("/usr/bin/ae-material")));
+        assert!(spec.extra_forbidden_roots.contains(&PathBuf::from("/usr/local/bin/ae-material")));
+        assert!(spec.extra_forbidden_roots.contains(&PathBuf::from("/opt/ae-material")));
+        assert!(spec.extra_forbidden_roots.contains(&home.join(".var/app/org.openw4.aematerial")));
     }
     #[cfg(target_os = "macos")]
     {
-        assert!(spec.extra_forbidden_roots.contains(&home.join("Library/Preferences/ai.storyteller.materialcraft.plist")));
-        assert!(spec.extra_forbidden_roots.contains(&home.join("Library/Saved Application State/ai.storyteller.materialcraft.savedState")));
-        assert!(spec.extra_forbidden_roots.contains(&home.join("Applications/MaterialCraft.app")));
-        assert!(spec.extra_forbidden_roots.contains(&PathBuf::from("/Applications/MaterialCraft.app")));
+        assert!(spec.extra_forbidden_roots.contains(&home.join("Library/Preferences/org.openw4.aematerial.plist")));
+        assert!(spec.extra_forbidden_roots.contains(&home.join("Library/Saved Application State/org.openw4.aematerial.savedState")));
+        assert!(spec.extra_forbidden_roots.contains(&home.join("Applications/AE-Material.app")));
+        assert!(spec.extra_forbidden_roots.contains(&PathBuf::from("/Applications/AE-Material.app")));
     }
     #[cfg(target_os = "windows")]
     {
-        assert!(spec.extra_forbidden_roots.contains(&fixture.path().join("ProgramFiles").join("MaterialCraft")));
+        assert!(spec.extra_forbidden_roots.contains(&fixture.path().join("ProgramFiles").join("AE-Material")));
     }
 }
 
@@ -127,7 +127,7 @@ fn nightly_profile_creates_reopens_and_enforces_folder_only_entries() {
 #[test]
 fn stable_documents_and_extra_forbidden_roots_are_fenced() {
     let fixture = Fixture::new();
-    let documents = fixture.path().join("home/Documents/MaterialCraft");
+    let documents = fixture.path().join("home/Documents/AE-Material");
     std::fs::create_dir_all(documents.join("autosave")).unwrap();
     std::fs::write(documents.join("autosave/1.mcraft"), b"stable autosave bytes").unwrap();
 

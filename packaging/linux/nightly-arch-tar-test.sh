@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Validate the staged Arch launcher without building or opening MaterialCraft.
+# Validate the staged Arch launcher without building or opening AE-Material.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -7,16 +7,16 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 stage="$work/source"
 dst="$work/dist"
-base=materialcraft-0.0.1-nightly.1-linux-x86_64
+base=ae-material-0.0.1-nightly.1-linux-x86_64
 mkdir -p "$stage/bin" "$dst" "$work/extract"
 
 # A local argv recorder stands in for the compiled binaries. It never opens a UI.
-cat >"$stage/bin/materialcraft" <<'RECORDER'
+cat >"$stage/bin/ae-material" <<'RECORDER'
 #!/bin/sh
 printf '<%s>\n' "$@"
 RECORDER
-chmod 755 "$stage/bin/materialcraft"
-cp "$stage/bin/materialcraft" "$stage/bin/materialcraft-cli"
+chmod 755 "$stage/bin/ae-material"
+cp "$stage/bin/ae-material" "$stage/bin/ae-material-cli"
 
 bash "$HERE/nightly-arch-tar.sh" "$stage" "$work/stage" "$dst" "$base"
 tar -xzf "$dst/$base.tar.gz" -C "$work/extract"
@@ -25,12 +25,12 @@ bin="$work/extract/$base/bin"
 mkdir -p "$work/installed"
 cp -R "$bin" "$work/installed/bin"
 bin="$work/installed/bin"
-mv "$bin/materialcraft" "$bin/materialcraft-nightly"
-mv "$bin/materialcraft-cli" "$bin/materialcraft-nightly-cli"
+mv "$bin/ae-material" "$bin/materialcraft-nightly"
+mv "$bin/ae-material-cli" "$bin/materialcraft-nightly-cli"
 
 test ! -e "$stage/bin/.materialcraft-nightly"
-cmp "$stage/bin/materialcraft" "$bin/.materialcraft-nightly/materialcraft"
-cmp "$stage/bin/materialcraft-cli" "$bin/materialcraft-nightly-cli"
+cmp "$stage/bin/ae-material" "$bin/.materialcraft-nightly/ae-material"
+cmp "$stage/bin/ae-material-cli" "$bin/materialcraft-nightly-cli"
 expect() {
   expected="$1"
   shift

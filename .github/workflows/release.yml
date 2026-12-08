@@ -24,6 +24,7 @@ concurrency:
 
 jobs:
   release:
+    if: github.repository == 'storytold/materialcraft'
     permissions:
       contents: write
       packages: write

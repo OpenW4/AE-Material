@@ -2,34 +2,34 @@
 <!-- AppStream metadata (software centres, Flathub). Template: package.sh and the Flatpak
      manifest substitute @VERSION@ and @DATE@ from Cargo.toml and the build date. -->
 <component type="desktop-application">
-  <id>ai.storyteller.materialcraft</id>
+  <id>org.openw4.aematerial</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT OR Apache-2.0</project_license>
-  <name>MaterialCraft</name>
+  <name>AE-Material</name>
   <summary>Design procedural PBR materials with node graphs</summary>
-  <developer id="ai.storyteller">
-    <name>Learning Machines LLC</name>
+  <developer id="org.openw4">
+    <name>OpenW4</name>
   </developer>
   <description>
     <p>
-      MaterialCraft is an open-source, native node-based material designer: build tileable PBR
+      AE-Material is an open-source, native node-based material designer: build tileable PBR
       materials from noises, patterns and filters in a node graph, preview them live in 2D and 3D,
       and export the texture maps for any engine.
     </p>
     <ul>
-      <li>Hundreds of procedural nodes: noises, patterns, adjustments, blurs, warps, normal and height tools</li>
+      <li>Procedural nodes, reusable functions and FX-Map patterns</li>
       <li>Live 2D and 3D previews with physically based shading</li>
       <li>Export base color, normal, roughness, metallic, height and ambient occlusion maps as PNG, EXR, TGA, JPEG or TIFF; save packages as .mcraft</li>
       <li>Every action is a command, scriptable from a CLI, a JSON control channel and an MCP server</li>
     </ul>
   </description>
-  <launchable type="desktop-id">ai.storyteller.materialcraft.desktop</launchable>
-  <icon type="stock">ai.storyteller.materialcraft</icon>
+  <launchable type="desktop-id">org.openw4.aematerial.desktop</launchable>
+  <icon type="stock">org.openw4.aematerial</icon>
   <!-- Only url types known to appstream 0.15 (Ubuntu 22.04, where CI validates): no vcs-browser. -->
-  <url type="homepage">https://getartcraft.com/apps/materialcraft</url>
-  <url type="bugtracker">https://github.com/storytold/materialcraft/issues</url>
-  <url type="help">https://github.com/storytold/materialcraft</url>
-  <url type="contact">https://discord.gg/artcraft</url>
+  <url type="homepage">https://github.com/OpenW4/AE-Material</url>
+  <url type="bugtracker">https://github.com/OpenW4/AE-Material/issues</url>
+  <url type="help">https://github.com/OpenW4/AE-Material</url>
+  <url type="contact">https://github.com/OpenW4/AE-Material/discussions</url>
   <categories>
     <category>Graphics</category>
     <category>3DGraphics</category>
@@ -55,8 +55,8 @@
     <control>tablet</control>
   </supports>
   <provides>
-    <binary>materialcraft</binary>
-    <mediatype>application/x-materialcraft</mediatype>
+    <binary>ae-material</binary>
+    <mediatype>application/x-ae-material</mediatype>
   </provides>
   <content_rating type="oars-1.1"/>
   <releases>

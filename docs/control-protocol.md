@@ -4,26 +4,26 @@
 
 Agents drive MaterialCraft three ways, all dispatching the same engine commands:
 
-1. **MCP** (`materialcraft-cli mcp`): the open window while the ArtCraft Launcher's AI agents
+1. **MCP** (`ae-material-cli mcp`): the open window while the ArtCraft Launcher's AI agents
    switch names MaterialCraft ([Agents in the open window](#agents-in-the-open-window)), or headless
    (an in-process session, files only below `--read-root` / `--write-root`, also spelled
    `--automation-read-root` / `--automation-write-root` as in the other crafting apps; `serve` takes
    them too). Bridging to an app started with `--control` (`--bridge <port>`) is deprecated.
-2. **JSON lines** (`materialcraft-cli serve`): the same methods on stdio, or on `127.0.0.1:<port>`
+2. **JSON lines** (`ae-material-cli serve`): the same methods on stdio, or on `127.0.0.1:<port>`
    behind a token.
-3. **The app's control channel** (`materialcraft --control <port>`): one JSON request per line,
+3. **The app's control channel** (`ae-material --control <port>`): one JSON request per line,
    `{"id", "method", "params"}` → `{"id", "ok": true, "result"}` or `{"id", "ok": false, "error"}`.
    The first request must be `{"method":"auth","params":{"token":"…"}}` with the token from
-   `MATERIALCRAFT_CONTROL_TOKEN` (16 to 1024 printable ASCII characters) or the file
-   `<temp>/materialcraft-control-<port>.token`, a fresh random 256-bit token written after the port
+   `AE_MATERIAL_CONTROL_TOKEN` (16 to 1024 printable ASCII characters) or the file
+   `<temp>/ae-material-control-<port>.token`, a fresh random 256-bit token written after the port
    is bound. On Unix the file is created new with mode 0600 (owner only); if an existing file there
-   cannot be replaced, the control server stays off and `MATERIALCRAFT_CONTROL_TOKEN` is the
-   alternative. Clients (`materialcraft-cli mcp --bridge`) refuse a token file that is a symlink,
+   cannot be replaced, the control server stays off and `AE_MATERIAL_CONTROL_TOKEN` is the
+   alternative. Clients (`ae-material-cli mcp --bridge`) refuse a token file that is a symlink,
    not a regular file, not owned by them, or accessible to group or others. A connection gets one
    authentication attempt, within 10 s; a wrong token, any other first request or malformed JSON
    closes it. At most 16 connections are served at once. Whoever holds the token has full
    engine-command authority, including host file access.
-   Set `MATERIALCRAFT_NO_PREFS=1` for scripted runs so the user's layout is left alone.
+   Set `AE_MATERIAL_NO_PREFS=1` for scripted runs so the user's layout is left alone.
 
 SBS saves, Save As and archive packaging use `formatVersion` to declare the file schema and
 `updaterVersion` to record MaterialCraft's workspace release. New files and earlier files with
@@ -358,10 +358,10 @@ A v3 `.mcmat` publishes a single material graph for procedural cooking. Choose *
 The commands below assume `surfaces.sbs` has a connected material graph at `Materials/Oak`, a scalar control named `wear`, a preset named `Worn`, and an image input named `curvature`. Supply a mesh map at `mesh/curvature.exr`.
 
 ```sh
-materialcraft-cli publish surfaces.sbs Oak.mcmat --graph Materials/Oak
-materialcraft-cli info Oak.mcmat
-materialcraft-cli cook Oak.mcmat --size 1024 --set wear=0.2
-materialcraft-cli export Oak.mcmat build/oak --profile materialx --size 2048 \
+ae-material-cli publish surfaces.sbs Oak.mcmat --graph Materials/Oak
+ae-material-cli info Oak.mcmat
+ae-material-cli cook Oak.mcmat --size 1024 --set wear=0.2
+ae-material-cli export Oak.mcmat build/oak --profile materialx --size 2048 \
   --preset Worn --set wear=0.7 --input curvature=mesh/curvature.exr
 ```
 
@@ -401,16 +401,16 @@ whether agents may use the open window; MaterialCraft has no agents switch of it
 names MaterialCraft, the window serves its control channel on loopback (`127.0.0.1`, Edit ›
 Preferences › AI Agents › *Control Port*, 0 picks a free port) and publishes where in its settings
 folder (`agent-connection.json`, beside `app.ron`: the port, its process id and the token file
-`agent-control.token`, owner-only). Plain `materialcraft-cli mcp` reads that file before every tool
+`agent-control.token`, owner-only). Plain `ae-material-cli mcp` reads that file before every tool
 call, checks that the process is still running, and signs in with the challenge handshake: the
 window first proves it holds the token, and the token itself never crosses the wire. Requests are
 at most 1 MiB. When the switch turns off, the server stops and the file goes, without a restart; a
 file a crashed run left behind is removed at the next start. A Nightly profile and a run with
-`MATERIALCRAFT_NO_PREFS` take no agents; with `--control` the launch options manage the control
+`AE_MATERIAL_NO_PREFS` take no agents; with `--control` the launch options manage the control
 channel for the whole run.
 
 Agents open and save files only in the agent folders of Edit › Preferences › AI Agents (*Folder
-agents can open from*, *Folder agents can save to*), or `Documents/ArtCraft/Agents/MaterialCraft`
+agents can open from*, *Folder agents can save to*), or `Documents/OpenW4/Agents/AE-Material`
 for an empty one; `agent_folders` names them. Only the person changes these settings: Apply and OK
 save nothing while an agent drives the window (the edits stay on the page for the person to save). In the window:
 
@@ -432,7 +432,7 @@ Code, Cursor and LM Studio for every Craft app. MaterialCraft writes no client c
 
 ## MCP tools
 
-`materialcraft-cli mcp` speaks MCP on stdin/stdout (stdout carries only protocol messages):
+`ae-material-cli mcp` speaks MCP on stdin/stdout (stdout carries only protocol messages):
 
 - **Open window** (plain `mcp` with the suite's `AI-MCP` flag): while ArtCraft Launcher ›
   Settings › AI agents › *Let AI agents use Craft apps* names MaterialCraft, each tool call goes to
@@ -447,7 +447,7 @@ Code, Cursor and LM Studio for every Craft app. MaterialCraft writes no client c
 - **Headless** (`--headless`, or no `AI-MCP` flag): an in-process session on the atomic sample, with
   files only below the roots (none without them).
 - **Bridge** (deprecated, goes away in the next release; it says so on stderr): `--bridge <port>`
-  forwards to a running `materialcraft --control <port>`. It takes neither `--headless` nor
+  forwards to a running `ae-material --control <port>`. It takes neither `--headless` nor
   `--when-closed`.
 
 `session_inspect`, `command_list`, `command_run`, `command_batch`, `library_list`, `graph_new`,

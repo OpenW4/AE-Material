@@ -1,8 +1,8 @@
 //! Loopback JSON-lines control server (`--control <port>`): one request per line,
 //! `{"id", "method", "params"}`, one reply per line. The first request must be
-//! `{"method":"auth","params":{"token":"…"}}` with the token from `MATERIALCRAFT_CONTROL_TOKEN`
+//! `{"method":"auth","params":{"token":"…"}}` with the token from `AE_MATERIAL_CONTROL_TOKEN`
 //! or, when that is unset, the token written (owner-only) to
-//! `<temp>/materialcraft-control-<port>.token`. Token handling, request framing and connection
+//! `<temp>/ae-material-control-<port>.token`. Token handling, request framing and connection
 //! limits are shared with `materialcraft-cli serve` (`materialcraft_automation::security`).
 
 use std::io::{BufReader, Write};
@@ -78,7 +78,7 @@ fn accept(listener: TcpListener, token: &str, tx: &Sender<ControlRequest>, ctx: 
             continue;
         };
         let (tx, ctx, token) = (tx.clone(), ctx.clone(), token.to_string());
-        if let Err(e) = std::thread::Builder::new().name("materialcraft-control-client".into()).spawn(move || {
+        if let Err(e) = std::thread::Builder::new().name("ae-material-control-client".into()).spawn(move || {
             let _permit = permit;
             serve(stream, &token, &tx, &ctx);
         }) {

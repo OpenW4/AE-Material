@@ -6,7 +6,7 @@ use materialcraft_engine::formats;
 use serde_json::{Value, json};
 
 fn run(dir: &Path, args: &[&str]) -> Value {
-    let output = Command::new(env!("CARGO_BIN_EXE_materialcraft-cli")).current_dir(dir).args(args).output().unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_ae-material-cli")).current_dir(dir).args(args).output().unwrap();
     assert!(output.status.success(), "{args:?}: {}", String::from_utf8_lossy(&output.stderr));
     serde_json::from_slice(&output.stdout).unwrap()
 }
@@ -21,7 +21,7 @@ fn a_published_graph_bakes_openpbr_variations_after_the_project_is_removed() {
     std::fs::remove_file(dir.join("studio.mcraft")).unwrap();
     std::fs::remove_file(dir.join("source.sbs")).unwrap();
 
-    let invalid_scale = Command::new(env!("CARGO_BIN_EXE_materialcraft-cli"))
+    let invalid_scale = Command::new(env!("CARGO_BIN_EXE_ae-material-cli"))
         .current_dir(dir)
         .args(["export", "oak.mcmat", "invalid", "--profile", "materialx", "--displacement-scale", "NaN"])
         .output()
@@ -85,7 +85,7 @@ fn failed_materialx_reexport_preserves_the_last_complete_material() {
     let blocked = material.join(extra["file"].as_str().unwrap());
     std::fs::create_dir(&blocked).unwrap();
 
-    let failed = Command::new(env!("CARGO_BIN_EXE_materialcraft-cli"))
+    let failed = Command::new(env!("CARGO_BIN_EXE_ae-material-cli"))
         .current_dir(dir)
         .args(["export", "source.sbs", "material", "--profile", "materialx", "--size", "64"])
         .output()

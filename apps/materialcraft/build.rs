@@ -1,6 +1,6 @@
 // Build provenance for every target, plus the nightly channel, the Windows icon and VERSIONINFO.
 //
-// Shared by `materialcraft` and `materialcraft-cli` (whose build.rs `include!`s this file).
+// Shared by `ae-material` and `ae-material-cli` (whose build.rs `include!`s this file).
 //
 // - `MATERIALCRAFT_BUILD_CHANNEL=nightly-v1` compiles the nightly flavor (`cfg(materialcraft_nightly_v1)`)
 //   and requires an exact `MATERIALCRAFT_VERSION`; unset, empty or `stable` is the stable build.
@@ -12,7 +12,7 @@
 //   string when unknown, so source tarballs, wasm and offline builds still compile. Without the env
 //   vars the commit is read when this script runs, so a local build can show a stale commit; release
 //   builds always set the variable.
-// - Windows targets only: embeds assets/app-icon/materialcraft[-nightly].ico and VERSIONINFO into
+// - Windows targets only: embeds assets/app-icon/ae-material[-nightly].ico and VERSIONINFO into
 //   the exe. A missing resource compiler is a warning, so a cross-compile still links, unless
 //   `MATERIALCRAFT_REQUIRE_WINRES=1` (set by packaging/windows/package.ps1) makes it an error.
 
@@ -102,23 +102,24 @@ fn today() -> Option<String> {
 }
 
 fn windows_resources(nightly: bool, built_version: &str) {
-    let name = std::env::var("CARGO_PKG_NAME").unwrap_or_else(|_| "materialcraft".into());
+    let name = std::env::var("CARGO_PKG_NAME").unwrap_or_else(|_| "ae-material".into());
     let cli = name.ends_with("-cli");
+    let name = if cli { "ae-material-cli" } else { "ae-material" };
     let description = if cli {
-        "MaterialCraft command-line tool"
+        "AE-Material command-line tool"
     } else if nightly {
-        "MaterialCraft Nightly procedural material designer"
+        "AE-Material Nightly procedural material designer"
     } else {
-        "MaterialCraft procedural material designer"
+        "AE-Material procedural material designer"
     };
     let mut res = winresource::WindowsResource::new();
     res.set_icon(build_channel::windows_icon_path(nightly))
-        .set("ProductName", if nightly && !cli { "MaterialCraft Nightly" } else { "MaterialCraft" })
+        .set("ProductName", if nightly && !cli { "AE-Material Nightly" } else { "AE-Material" })
         .set("FileDescription", description)
-        .set("CompanyName", "Learning Machines LLC")
-        .set("LegalCopyright", "Copyright (c) the MaterialCraft contributors. MIT OR Apache-2.0.")
+        .set("CompanyName", "OpenW4")
+        .set("LegalCopyright", "Based on MaterialCraft, (c) ArtCraft Team and contributors. MIT OR Apache-2.0.")
         .set("OriginalFilename", &format!("{name}.exe"))
-        .set("InternalName", &name);
+        .set("InternalName", name);
     if nightly && !cli {
         // Launcher verifies the PE ProductVersion against the exact feed identity, not FileVersion.
         res.set("ProductVersion", built_version);

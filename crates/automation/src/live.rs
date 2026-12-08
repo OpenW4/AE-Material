@@ -56,7 +56,7 @@ impl LiveConfig {
             launch: None,
             launch_timeout: LAUNCH_TIMEOUT,
             allowed: agents::allowed_now,
-            default_folder: shared::default_folder(APP_NAME),
+            default_folder: crate::agents::default_folder(),
         }
     }
 }

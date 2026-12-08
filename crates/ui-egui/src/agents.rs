@@ -1,14 +1,14 @@
 //! Agents in the open window. While the ArtCraft Launcher's switch (Settings › AI agents) lets agents
-//! use MaterialCraft, the window serves its control channel on loopback for them, with a token kept
+//! use AE-Material, the window serves its control channel on loopback for them, with a token kept
 //! in its settings folder, and publishes where in `agent-connection.json` beside it;
-//! `materialcraft-cli mcp` reads that file on every tool call. When the switch turns off, the server
+//! `ae-material-cli mcp` reads that file on every tool call. When the switch turns off, the server
 //! stops and the file goes, without a restart. The link, the switch and the AI Agents page are the
-//! framework's (`craft_automation::agents`, `craft_automation::ui::agents`); MaterialCraft runs the
+//! framework's (`craft_automation::agents`, `craft_automation::ui::agents`); AE-Material runs the
 //! requests through its own control methods ([`crate::control`]) and holds them to the agent
 //! folders: the folders set in Edit › Preferences › AI Agents, or
-//! `Documents/ArtCraft/Agents/MaterialCraft` for an empty one ([`AgentScope`]).
+//! `Documents/OpenW4/Agents/AE-Material` for an empty one ([`AgentScope`]).
 //!
-//! `materialcraft --control` manages its own server for the whole run instead; the AI Agents page
+//! `ae-material --control` manages its own server for the whole run instead; the AI Agents page
 //! then says the launch options manage the connection.
 
 use std::path::PathBuf;
@@ -20,12 +20,11 @@ use craft_control::agents::AgentFolders;
 use craft_ui::patterns::preferences::SettingsDraft;
 use craft_ui::runtime::windows::WindowHost;
 use materialcraft_automation::AuthorizedWorkspace;
-use materialcraft_automation::agents::APP_NAME;
 use serde_json::{Value, json};
 
 use crate::control::ControlRequest;
 
-/// Saves the agent settings where `materialcraft-cli mcp` reads them; `Err` says why it couldn't.
+/// Saves the agent settings where `ae-material-cli mcp` reads them; `Err` says why it couldn't.
 pub type SaveFn = Box<dyn Fn(&AgentSettings) -> Result<(), String>>;
 
 /// The key the AI Agents page keeps the agent settings under in its draft.
@@ -90,7 +89,7 @@ impl Agents {
             save,
             channel: None,
             scope: None,
-            default_folder: craft_control::agents::default_folder(APP_NAME),
+            default_folder: materialcraft_automation::agents::default_folder(),
             draft: None,
         }
     }
@@ -125,9 +124,9 @@ impl Agents {
         self.switch.mcp_flag()
     }
 
-    /// Whether the launcher's switch lets agents use MaterialCraft now.
+    /// Whether the launcher's switch lets agents use AE-Material now.
     pub fn allowed(&self) -> bool {
-        // MaterialCraft had no agent consent of its own before the switch.
+        // AE-Material had no agent consent of its own before the switch.
         self.switch.allows(false)
     }
 
@@ -212,7 +211,7 @@ mod tests {
     use std::time::{Duration, Instant};
 
     fn agents(dir: &Path, switch: AgentSwitch) -> Agents {
-        Agents::new(Some(dir.to_path_buf()), "MaterialCraft test".into(), switch, AgentSettings::default(), Box::new(|_| Ok(())))
+        Agents::new(Some(dir.to_path_buf()), "AE-Material test".into(), switch, AgentSettings::default(), Box::new(|_| Ok(())))
             .with_default_folder(Some(dir.join("Agents")))
     }
 
@@ -284,7 +283,7 @@ mod tests {
         assert!(!dir.join(CONNECTION_FILE).exists(), "and its connection file is gone");
     }
 
-    /// Without the suite's `AI-MCP` flag MaterialCraft takes no agents this way: it had no consent of
+    /// Without the suite's `AI-MCP` flag AE-Material takes no agents this way: it had no consent of
     /// its own before the launcher's switch. With `--control` the launch options manage the channel.
     #[test]
     fn without_the_flag_or_with_control_nothing_listens() {

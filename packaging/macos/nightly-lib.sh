@@ -3,8 +3,8 @@
 # Stable packaging (package.sh, verify.sh) does not source this file. The text checks take tool output
 # as arguments, so packaging/macos/nightly_sign_tests.py runs them without macOS.
 
-MAC_NIGHTLY_APP='MaterialCraft Nightly.app'
-MAC_NIGHTLY_ID='ai.storyteller.materialcraft.nightly'
+MAC_NIGHTLY_APP='AE-Material Nightly.app'
+MAC_NIGHTLY_ID='org.openw4.aematerial.nightly'
 # The release environment's names, as stable release.yml passes them (packaging/macos/import-cert.sh).
 MAC_NIGHTLY_SECRETS=(APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD KEYCHAIN_PASSWORD APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID)
 
@@ -72,7 +72,7 @@ with zipfile.ZipFile(archive) as z:
 PY
 }
 
-# An unpacked payload directory holds exactly the GUI-only Nightly bundle: one thin arm64 MaterialCraft
+# An unpacked payload directory holds exactly the GUI-only Nightly bundle: one thin arm64 AE-Material
 # executable, the Nightly identity and the exact version (no numeric fallback), no CLI, no links or special
 # files, no document or URL types.
 mac_nightly_check_bundle() {
@@ -81,15 +81,15 @@ mac_nightly_check_bundle() {
   entries="$(ls -A "$payload")"
   [[ "$entries" == "$MAC_NIGHTLY_APP" && -d "$app" && ! -L "$app" ]] || mac_nightly_die "the archive must hold exactly $MAC_NIGHTLY_APP"
   [[ -z "$(find "$payload" ! -type f ! -type d -print -quit)" ]] || mac_nightly_die 'the bundle contains links or special files'
-  [[ "$(ls -A "$app/Contents/MacOS")" == MaterialCraft ]] || mac_nightly_die 'Contents/MacOS must hold only the MaterialCraft GUI (no CLI)'
-  [[ -f "$app/Contents/MacOS/MaterialCraft" && -x "$app/Contents/MacOS/MaterialCraft" ]] || mac_nightly_die 'missing executable GUI'
-  [[ "$(lipo -archs "$app/Contents/MacOS/MaterialCraft")" == arm64 ]] || mac_nightly_die 'the GUI must be thin arm64'
+  [[ "$(ls -A "$app/Contents/MacOS")" == AE-Material ]] || mac_nightly_die 'Contents/MacOS must hold only the AE-Material GUI (no CLI)'
+  [[ -f "$app/Contents/MacOS/AE-Material" && -x "$app/Contents/MacOS/AE-Material" ]] || mac_nightly_die 'missing executable GUI'
+  [[ "$(lipo -archs "$app/Contents/MacOS/AE-Material")" == arm64 ]] || mac_nightly_die 'the GUI must be thin arm64'
   plist="$app/Contents/Info.plist"
   for key in CFBundleIdentifier CFBundleExecutable MaterialCraftVersion; do
     value="$(plutil -extract "$key" raw -o - "$plist")" || mac_nightly_die "Info.plist has no $key"
     case "$key" in
       CFBundleIdentifier) [[ "$value" == "$MAC_NIGHTLY_ID" ]] ;;
-      CFBundleExecutable) [[ "$value" == MaterialCraft ]] ;;
+      CFBundleExecutable) [[ "$value" == AE-Material ]] ;;
       MaterialCraftVersion) [[ "$value" == "$version" ]] ;;
     esac || mac_nightly_die "Info.plist $key is not the prepared Nightly identity"
   done

@@ -28,7 +28,7 @@ L3  render    the 3D view: BVH ray casts, the height output displacing a subdivi
 L4  automation MCP server (rmcp), JSON-lines RPC (stdio/TCP with token), bridge client, workspace sandbox
 L5  ui-egui   the egui shell: docking (craft-ui), graph editor, library, properties, 2D/3D views,
               dialogs, menus, control channel with synthetic input
-apps          materialcraft (desktop), materialcraft-cli, materialcraft-web
+apps          materialcraft (desktop), ae-material-cli, materialcraft-web
 ```
 
 ## Cooking
@@ -183,7 +183,7 @@ are misses; failed or cancelled renders are never persisted. Concurrent writers 
 nonblocking file lock to share the disk budget. The browser keeps previews in memory only.
 
 `MATERIALCRAFT_CACHE_DIR` overrides the app cache folder (`previews/` is appended); an empty
-value disables persistence. Scripted `MATERIALCRAFT_NO_PREFS` runs leave the user's cache
+value disables persistence. Scripted `AE_MATERIAL_NO_PREFS` runs leave the user's cache
 untouched unless that explicit override is provided. Headless UI harnesses keep persistence off.
 
 The local `sbs_library_build` example converts native XML without a model round trip, checking that

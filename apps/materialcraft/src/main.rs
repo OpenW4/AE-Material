@@ -1,9 +1,9 @@
-//! MaterialCraft desktop app
-//! Usage: `materialcraft [package.sbs] [--control <port>] [--empty] [--version]`
+//! AE-Material desktop app
+//! Usage: `ae-material [package.sbs] [--control <port>] [--empty] [--version]`
 //!
-//! A Nightly build self-isolates into `craft_nightly::canonical_profile_root("materialcraft")`
+//! A Nightly build self-isolates into `craft_nightly::canonical_profile_root("ae-material")`
 //! on direct launch, and also accepts ArtCraft Launcher's protocol:
-//! `materialcraft --launch-profile nightly-v1 --profile-root <abs> -- [files…]`, answering
+//! `ae-material --launch-profile nightly-v1 --profile-root <abs> -- [files…]`, answering
 //! `… --version` before any profile, window or logging work.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![forbid(unsafe_code)]
@@ -28,7 +28,7 @@ const DEFAULT_SIZE: [f32; 2] = [1600.0, 960.0];
 /// The smallest size the window can be resized to, in points.
 const MIN_SIZE: [f32; 2] = [960.0, 600.0];
 
-const ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.materialcraft.png");
+const ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/org.openw4.aematerial.png");
 const ICON_NIGHTLY_PNG: &[u8] = include_bytes!("../../../assets/app-icon/materialcraft-nightly.png");
 
 /// The version this build names itself with (the Launcher's feed identity for a Nightly).
@@ -41,12 +41,12 @@ fn version() -> String {
     let short = BUILD_SHA.get(..7).unwrap_or(BUILD_SHA);
     // A Nightly answers with its exact feed identity and channel, as the Launcher expects.
     if build_flavor::COMPILED == build_flavor::BuildFlavor::NightlyV1 {
-        return format!("MaterialCraft {}", build_flavor::version(build_flavor::COMPILED, BUILT_VERSION));
+        return format!("AE-Material {}", build_flavor::version(build_flavor::COMPILED, BUILT_VERSION));
     }
     match (short.is_empty(), date.is_empty()) {
-        (true, true) => format!("MaterialCraft {BUILT_VERSION}"),
-        (true, false) => format!("MaterialCraft {BUILT_VERSION} ({date})"),
-        _ => format!("MaterialCraft {BUILT_VERSION} ({short} {date})"),
+        (true, true) => format!("AE-Material {BUILT_VERSION}"),
+        (true, false) => format!("AE-Material {BUILT_VERSION} ({date})"),
+        _ => format!("AE-Material {BUILT_VERSION} ({short} {date})"),
     }
 }
 
@@ -93,7 +93,7 @@ fn parse_args(argv: &[std::ffi::OsString]) -> Result<Option<Args>, String> {
         }
     }
     if launch_profile::current().is_nightly() && args.control.is_some() {
-        return Err("MaterialCraft Nightly does not open the automation control server".into());
+        return Err("AE-Material Nightly does not open the automation control server".into());
     }
     Ok(Some(args))
 }
@@ -103,7 +103,7 @@ fn initial_session(args: &Args) -> Session {
     if let Some(f) = &args.file {
         match materialcraft_engine::file_cmds::open_file(&mut s, f).map_err(|e| e.to_string()) {
             Ok(()) => {}
-            Err(e) => eprintln!("materialcraft: could not open {f}: {e}"),
+            Err(e) => eprintln!("ae-material: could not open {f}: {e}"),
         }
     }
     s
@@ -116,7 +116,7 @@ fn icon() -> Option<egui::IconData> {
     Some(egui::IconData { rgba: img.into_raw(), width: w, height: h })
 }
 
-/// A scripted run (`--control` or `MATERIALCRAFT_NO_PREFS`) gets no update prompt over the window it drives
+/// A scripted run (`--control` or `AE_MATERIAL_NO_PREFS`) gets no update prompt over the window it drives
 fn checks_for_updates_at_start(control: Option<u16>, throwaway_prefs: bool) -> bool {
     control.is_none() && !throwaway_prefs
 }
@@ -134,18 +134,18 @@ fn refusal_dialog(flavor: build_flavor::BuildFlavor, desktop_session: bool, maco
 }
 
 fn report_launch_profile_error(error: &str) {
-    eprintln!("MaterialCraft launch profile: {error}");
+    eprintln!("AE-Material launch profile: {error}");
     let desktop_session = cfg!(windows)
         || cfg!(target_os = "macos")
         || (cfg!(target_os = "linux") && ["DISPLAY", "WAYLAND_DISPLAY"].into_iter().any(|key| std::env::var_os(key).is_some_and(|v| !v.is_empty())));
     if refusal_dialog(build_flavor::COMPILED, desktop_session, cfg!(target_os = "macos")) {
         if let Err(error) = initialize_nightly_process_identity() {
-            eprintln!("MaterialCraft launch profile: {error}");
+            eprintln!("AE-Material launch profile: {error}");
             return;
         }
         #[cfg(any(windows, target_os = "linux", target_os = "macos"))]
         let _ = rfd::MessageDialog::new()
-            .set_title("MaterialCraft Nightly")
+            .set_title("AE-Material Nightly")
             .set_description(error)
             .set_level(rfd::MessageLevel::Error)
             .set_buttons(rfd::MessageButtons::Ok)
@@ -155,7 +155,7 @@ fn report_launch_profile_error(error: &str) {
 
 /// The usage text a plain `--help`/`-h` prints, before anything needs a profile.
 fn print_usage() {
-    println!("{}\n\nUsage: materialcraft [package.sbs] [--control <port>] [--empty]", version());
+    println!("{}\n\nUsage: ae-material [package.sbs] [--control <port>] [--empty]", version());
 }
 
 /// A bare help query, which the Linux launchers pass through without a profile, exactly as the
@@ -211,13 +211,13 @@ fn persistence_path() -> Option<std::path::PathBuf> {
     if launch_profile::current().is_nightly() {
         return materialcraft_ui_egui::data_root::sub("app.ron");
     }
-    std::env::var_os("MATERIALCRAFT_NO_PREFS")
+    std::env::var_os("AE_MATERIAL_NO_PREFS")
         .map(|_| std::env::temp_dir().join(format!("materialcraft-noprefs-{}.ron", std::process::id())))
-        .or_else(|| std::env::var_os("MATERIALCRAFT_DATA_DIR").filter(|v| !v.is_empty()).map(|dir| std::path::PathBuf::from(dir).join("app.ron")))
+        .or_else(|| std::env::var_os("AE_MATERIAL_DATA_DIR").filter(|v| !v.is_empty()).map(|dir| std::path::PathBuf::from(dir).join("app.ron")))
 }
 
 /// Agents in the open window: while the ArtCraft Launcher's switch (Settings › AI agents) names
-/// MaterialCraft, the agent link serves the control channel for `materialcraft-cli mcp` and publishes
+/// AE-Material, the agent link serves the control channel for `ae-material-cli mcp` and publishes
 /// `agent-connection.json` in the settings folder `dir` (`materialcraft_ui_egui::agents`), with the
 /// agent settings Edit › Preferences › AI Agents saves there. `--control` manages its own server for
 /// the whole run instead.
@@ -233,7 +233,7 @@ fn agents(ctx: &egui::Context, dir: Option<std::path::PathBuf>, control: Option<
     let save_dir = dir.clone();
     let save: materialcraft_ui_egui::agents::SaveFn = Box::new(move |settings| match &save_dir {
         Some(dir) => write_settings(dir, settings),
-        None => Err("MaterialCraft has no settings folder, so the agent settings can't be saved".into()),
+        None => Err("AE-Material has no settings folder, so the agent settings can't be saved".into()),
     });
     let agents = materialcraft_ui_egui::agents::Agents::new(dir, version(), switch, settings, save);
     match control {
@@ -256,14 +256,14 @@ fn main() {
         Ok(Some(a)) => a,
         Ok(None) => return,
         Err(e) => {
-            eprintln!("materialcraft: {e}");
+            eprintln!("ae-material: {e}");
             std::process::exit(2);
         }
     };
 
     let prev = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
-        eprintln!("materialcraft: internal error: {info}");
+        eprintln!("ae-material: internal error: {info}");
         prev(info);
     }));
     let session = initial_session(&args);
@@ -280,12 +280,12 @@ fn main() {
     if let Some(i) = icon() {
         viewport = viewport.with_icon(i);
     }
-    // Scripted runs (agents, tests) set MATERIALCRAFT_NO_PREFS so they neither read nor overwrite the user's saved layout and settings: state goes to a throwaway file
+    // Scripted runs (agents, tests) set AE_MATERIAL_NO_PREFS so they neither read nor overwrite the user's saved layout and settings: state goes to a throwaway file
     let persistence_path = persistence_path();
     let control = args.control;
-    // Throwaway preferences are MATERIALCRAFT_NO_PREFS, not "a persistence path exists": a stable
-    // run that only redirects MATERIALCRAFT_DATA_DIR keeps its storage and its update prompt.
-    let throwaway_prefs = std::env::var_os("MATERIALCRAFT_NO_PREFS").is_some();
+    // Throwaway preferences are AE_MATERIAL_NO_PREFS, not "a persistence path exists": a stable
+    // run that only redirects AE_MATERIAL_DATA_DIR keeps its storage and its update prompt.
+    let throwaway_prefs = std::env::var_os("AE_MATERIAL_NO_PREFS").is_some();
     let startup_update_check = !nightly && checks_for_updates_at_start(control, throwaway_prefs);
     // A Nightly profile is not the app the launcher's switch names, and a scripted run keeps no
     // settings: neither takes agents.
@@ -337,9 +337,9 @@ fn main() {
             }
             if previous_nightly_unclean || session_health_warning {
                 let message = if previous_nightly_unclean {
-                    "The previous MaterialCraft Nightly session did not finish normally. You can report a problem from About. No diagnostics have been sent."
+                    "The previous AE-Material Nightly session did not finish normally. You can report a problem from About. No diagnostics have been sent."
                 } else {
-                    "MaterialCraft Nightly could not record session health in its private profile. You can still edit, but abnormal-exit detection is unavailable."
+                    "AE-Material Nightly could not record session health in its private profile. You can still edit, but abnormal-exit detection is unavailable."
                 };
                 app.toast(message, false);
                 exit_notice.store(previous_nightly_unclean, std::sync::atomic::Ordering::Relaxed);
@@ -351,7 +351,7 @@ fn main() {
     // normally already finished the record; this covers a start that created no window.
     nightly_session::finish_once(&shared_session, unclean_notice_shown.load(std::sync::atomic::Ordering::Relaxed));
     if let Err(e) = r {
-        eprintln!("materialcraft: {e}");
+        eprintln!("ae-material: {e}");
         // Say why instead of exiting silently (`start_failure`).
         start_failure::report(&e);
         std::process::exit(1);
@@ -362,7 +362,7 @@ fn main() {
 mod tests {
     use super::*;
 
-    /// `materialcraft-cli mcp` finds the window's connection file in the folder the app keeps its
+    /// `ae-material-cli mcp` finds the window's connection file in the folder the app keeps its
     /// settings in; it looks it up without eframe, so the two must name the same folder.
     #[test]
     fn the_cli_looks_for_agents_in_the_apps_settings_folder() {
@@ -390,7 +390,7 @@ mod tests {
     fn launcher_forwarded_files_keep_their_separator_into_parse_args() {
         let args = |values: &[&str]| values.iter().map(std::ffi::OsString::from).collect::<Vec<_>>();
         let nightly = build_flavor::BuildFlavor::NightlyV1;
-        let root = if cfg!(windows) { r"C:\nightly-data\profiles\materialcraft" } else { "/nightly-data/profiles/materialcraft" };
+        let root = if cfg!(windows) { r"C:\nightly-data\profiles\ae-material" } else { "/nightly-data/profiles/ae-material" };
 
         let argv = craft_nightly::launch_arguments(std::path::Path::new(root), &args(&["first.sbs", "second.sbs"]));
         let launch = launch_profile::parse_startup(nightly, argv).expect("launcher startup");
@@ -419,7 +419,7 @@ mod tests {
         assert!(launch_profile::parse_startup(nightly, args(&["--version"])).unwrap().is_version_query());
         assert!(launch_profile::parse_startup(nightly, args(&["-V"])).unwrap().is_version_query());
         // A profile root is an absolute path on its own platform; `/...` is not absolute on Windows.
-        let root = if cfg!(windows) { r"C:\nightly-data\profiles\materialcraft" } else { "/nightly-data/profiles/materialcraft" };
+        let root = if cfg!(windows) { r"C:\nightly-data\profiles\ae-material" } else { "/nightly-data/profiles/ae-material" };
         let launcher = args(&["--launch-profile", "nightly-v1", "--profile-root", root]);
         for flag in ["--version", "-V"] {
             let mut argv = launcher.clone();

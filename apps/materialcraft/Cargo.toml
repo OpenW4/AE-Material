@@ -1,10 +1,10 @@
 [package]
 name = "materialcraft"
-description = "MaterialCraft: an open-source node-based procedural material designer (desktop app)"
+description = "AE-Material: an open-source node-based procedural material designer (desktop app)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-default-run = "materialcraft"
+default-run = "ae-material"
 build = "build.rs"
 
 [lints]
@@ -44,3 +44,7 @@ craft-menu = { workspace = true }
 
 [build-dependencies]
 winresource = "0.1"
+
+[[bin]]
+name = "ae-material"
+path = "src/main.rs"

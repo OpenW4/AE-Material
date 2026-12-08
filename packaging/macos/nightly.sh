@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # App-owned GUI-only Nightly for Apple silicon, compile step only (no signing material):
 #
-#   $DIST/materialcraft-<version>-macos-aarch64-nightly.zip   MaterialCraft Nightly.app, unsigned
+#   $DIST/ae-material-<version>-macos-aarch64-nightly.zip   AE-Material Nightly.app, unsigned
 #
 # Usage: packaging/macos/nightly.sh --arch aarch64
 #
@@ -28,14 +28,14 @@ nightly_refuse_signing_env
 nightly_init macos "$ARCH" aarch64-apple-darwin
 # Keep in sync with LSMinimumSystemVersion in Info.plist.in (as package.sh).
 export MACOSX_DEPLOYMENT_TARGET=11.0
-OUTPUT="$DIST/materialcraft-$VERSION-macos-aarch64-nightly.zip"
+OUTPUT="$DIST/ae-material-$VERSION-macos-aarch64-nightly.zip"
 [[ ! -e "$OUTPUT" && ! -L "$OUTPUT" ]] || nightly_die 'refusing to replace an existing nightly archive'
 nightly_compile_gui
 
 APP="$NIGHTLY_WORK/stage/$MAC_NIGHTLY_APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/docs"
-cp "$NIGHTLY_GUI" "$APP/Contents/MacOS/MaterialCraft"
-chmod 755 "$APP/Contents/MacOS/MaterialCraft"
+cp "$NIGHTLY_GUI" "$APP/Contents/MacOS/AE-Material"
+chmod 755 "$APP/Contents/MacOS/AE-Material"
 cp "$ROOT/assets/app-icon/materialcraft-nightly.icns" "$APP/Contents/Resources/materialcraft-nightly.icns"
 # Launcher admits notices under Resources/docs, not beside the icon.
 nightly_copy_notices "$APP/Contents/Resources/docs"

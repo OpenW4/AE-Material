@@ -1,14 +1,14 @@
 [Desktop Entry]
 Type=Application
-Name=MaterialCraft
+Name=AE-Material
 GenericName=Procedural Material Designer
 Comment=Design procedural PBR materials with node graphs
-Exec=materialcraft %F
-TryExec=materialcraft
-Icon=ai.storyteller.materialcraft
+Exec=ae-material %F
+TryExec=ae-material
+Icon=org.openw4.aematerial
 Terminal=false
 StartupNotify=true
-StartupWMClass=materialcraft
+StartupWMClass=ae-material
 Categories=Graphics;3DGraphics;
 Keywords=material;procedural;node;graph;pbr;texture;noise;3d;
-MimeType=application/x-materialcraft;
+MimeType=application/x-ae-material;

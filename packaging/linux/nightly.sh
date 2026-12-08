@@ -13,7 +13,7 @@ done
 # shellcheck source=../nightly-common.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../nightly-common.sh"
 nightly_init linux "$ARCH" x86_64-unknown-linux-gnu
-OUTPUT="$DIST/materialcraft-$VERSION-linux-x86_64-nightly.tar.gz"
+OUTPUT="$DIST/ae-material-$VERSION-linux-x86_64-nightly.tar.gz"
 [[ ! -e "$OUTPUT" && ! -L "$OUTPUT" ]] || nightly_die 'refusing to replace an existing nightly archive'
 nightly_build_gui
 STAGE="$NIGHTLY_WORK/stage"
@@ -22,9 +22,9 @@ mkdir -p "$STAGE"
 # hands the channel's own profile to, so a copy outside a package is isolated too.
 cp "$NIGHTLY_GUI" "$STAGE/materialcraft-bin"
 chmod 755 "$STAGE/materialcraft-bin"
-install -m 755 "$ROOT/packaging/linux/nightly-launch.sh" "$STAGE/materialcraft"
+install -m 755 "$ROOT/packaging/linux/nightly-launch.sh" "$STAGE/ae-material"
 NIGHTLY_ICON="$ROOT/assets/app-icon/materialcraft-nightly.png"
-[[ -f "$NIGHTLY_ICON" ]] || NIGHTLY_ICON="$ROOT/assets/app-icon/hicolor/256x256/apps/ai.storyteller.materialcraft.png"
+[[ -f "$NIGHTLY_ICON" ]] || NIGHTLY_ICON="$ROOT/assets/app-icon/hicolor/256x256/apps/org.openw4.aematerial.png"
 cp "$NIGHTLY_ICON" "$STAGE/materialcraft-nightly.png"
 nightly_copy_notices "$STAGE"
 # The private mktemp cwd is the helper authority root, not a CLI path parent.

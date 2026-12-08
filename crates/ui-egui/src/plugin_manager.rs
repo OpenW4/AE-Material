@@ -1,4 +1,4 @@
-//! Tools ▸ Plugin Manager: the window only, for now. MaterialCraft loads no plugins yet, so the list
+//! Tools ▸ Plugin Manager: the window only, for now. AE-Material loads no plugins yet, so the list
 //! is empty and its buttons wait for the plugin system
 
 use egui::{RichText, vec2};
@@ -38,7 +38,7 @@ pub(crate) fn show(app: &mut MaterialCraftApp, ctx: &egui::Context) {
         let list = ui.available_rect_before_wrap().with_max_y(ui.max_rect().bottom() - 44.0);
         ui.painter().rect_filled(list, 0.0, tokens.row);
         ui.new_child(egui::UiBuilder::new().max_rect(list.shrink(10.0)))
-            .label(RichText::new(tr("No plugins are installed. MaterialCraft does not load plugins yet.")).color(tokens.text_dim));
+            .label(RichText::new(tr("No plugins are installed. AE-Material does not load plugins yet.")).color(tokens.text_dim));
         ui.advance_cursor_after_rect(list);
         ui.add_space(8.0);
 

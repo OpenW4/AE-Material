@@ -41,8 +41,8 @@ class NightlyMetadata(unittest.TestCase):
         for key in POLICY.ASSOCIATIONS:
             self.assertNotIn(key, rendered)
         self.assertNotEqual(rendered["CFBundleIdentifier"], stable["CFBundleIdentifier"])
-        self.assertEqual(rendered["CFBundleIdentifier"], "ai.storyteller.materialcraft.nightly")
-        self.assertEqual(rendered["CFBundleExecutable"], "MaterialCraft")
+        self.assertEqual(rendered["CFBundleIdentifier"], "org.openw4.aematerial.nightly")
+        self.assertEqual(rendered["CFBundleExecutable"], "AE-Material")
         self.assertEqual(rendered["MaterialCraftVersion"], VERSION)
         self.assertEqual(rendered["MaterialCraftBuildCommit"], COMMIT)
         self.assertTrue(VERSION.startswith(rendered["CFBundleVersion"] + "-nightly."))

@@ -1,4 +1,4 @@
-# Hosting MaterialCraft for the web
+# Hosting AE-Material for the web
 
 `materialcraft-web-<version>.zip` (from the GitHub release, or `packaging/web/package.sh`) holds a
 static site in `materialcraft-web-<version>/`:
@@ -22,7 +22,7 @@ Pages and Workers reject any file over 25 MiB. That is why the SBS library's bit
 
 All URLs in `index.html` are relative (`public_url = "./"` in `apps/materialcraft-web/Trunk.toml`),
 so the site works at a domain root (`https://example.com/`), under a prefix
-(`https://example.com/tools/materialcraft/`) and from a CDN bucket. The asset names carry a content
+(`https://example.com/tools/ae-material/`) and from a CDN bucket. The asset names carry a content
 hash, so they can be cached forever. `index.html` and the files in `sbs/` have no hash and need
 revalidation.
 
@@ -46,7 +46,7 @@ revalidation.
 nginx example:
 
 ```nginx
-location /materialcraft/ {
+location /ae-material/ {
     types { application/wasm wasm; text/javascript js; text/html html; }
     gzip on;
     gzip_types application/wasm text/javascript text/html;
@@ -61,8 +61,8 @@ Local test: `python3 -m http.server 8765` inside the folder, then open http://lo
 
 ```html
 <iframe
-  src="https://example.com/materialcraft/"
-  title="MaterialCraft procedural material designer"
+  src="https://example.com/ae-material/"
+  title="AE-Material procedural material designer"
   style="width: 100%; height: 720px; border: 0;"
   allow="fullscreen; clipboard-read; clipboard-write"
   allowfullscreen>
@@ -79,7 +79,7 @@ Local test: `python3 -m http.server 8765` inside the folder, then open http://lo
 
 ## Renderer selection and fallback flags
 
-MaterialCraft renders with wgpu. It uses **WebGPU** when the browser has it and falls back to
+AE-Material renders with wgpu. It uses **WebGPU** when the browser has it and falls back to
 **WebGL2** on its own. URL query flags override this, and they work on the iframe `src` too:
 
 | Flag | Effect |

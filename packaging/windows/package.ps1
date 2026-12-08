@@ -1,11 +1,11 @@
 <#
 .SYNOPSIS
-  Build, sign and package MaterialCraft for Windows.
+  Build, sign and package AE-Material for Windows.
 
 .DESCRIPTION
   Produces, in $env:DIST (default: dist/release):
-    materialcraft-<version>-windows-<arch>.msi            per-machine installer (WiX v5)
-    materialcraft-<version>-windows-<arch>-portable.zip   materialcraft.exe + materialcraft-cli.exe + licences
+    ae-material-<version>-windows-<arch>.msi            per-machine installer (WiX v5)
+    ae-material-<version>-windows-<arch>-portable.zip   ae-material.exe + ae-material-cli.exe + licences
 
   The binaries link the C runtime statically (+crt-static), so neither the MSI nor the portable
   zip needs the Visual C++ redistributable. Signing is delegated to sign.ps1 (skipped with a
@@ -22,7 +22,7 @@
 param(
   [ValidateSet('x64', 'x86', 'arm64')] [string] $Arch = 'x64',
   [switch] $SkipBuild,
-  # MaterialCraft Nightly: a GUI-only x86_64 zip, built by nightly.ps1 (never the stable MSI).
+  # AE-Material Nightly: a GUI-only x86_64 zip, built by nightly.ps1 (never the stable MSI).
   [switch] $Nightly,
   [switch] $BuildOnly
 )
@@ -60,7 +60,7 @@ if (-not $Nightly) {
   if (-not $env:MATERIALCRAFT_BUILD_DATE) { $env:MATERIALCRAFT_BUILD_DATE = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd') }
 }
 
-Write-Output "MaterialCraft $Version for Windows $Arch ($Target)"
+Write-Output "AE-Material $Version for Windows $Arch ($Target)"
 
 if ($Nightly) {
   & (Join-Path $PSScriptRoot 'nightly.ps1') -Arch $Arch -Version $Version -Target $Target -TargetDir $TargetDir -Dist $Dist -SkipBuild:$SkipBuild -BuildOnly:$BuildOnly
@@ -91,21 +91,21 @@ function Get-PeHeader([string] $Path) {
   return @{ Machine = [BitConverter]::ToUInt16($bytes, $pe + 4); Subsystem = [BitConverter]::ToUInt16($bytes, $pe + 0x5C) }
 }
 $Machine = switch ($Arch) { 'x64' { 0x8664 } 'x86' { 0x14C } 'arm64' { 0xAA64 } }
-foreach ($check in @(@('materialcraft.exe', 2), @('materialcraft-cli.exe', 3))) {
+foreach ($check in @(@('ae-material.exe', 2), @('ae-material-cli.exe', 3))) {
   $h = Get-PeHeader (Join-Path $Bin $check[0])
   if ($h.Machine -ne $Machine) { throw "$($check[0]) is for machine 0x$('{0:X}' -f $h.Machine), expected 0x$('{0:X}' -f $Machine) ($Arch)" }
   if ($h.Subsystem -ne $check[1]) { throw "$($check[0]) has PE subsystem $($h.Subsystem), expected $($check[1])" }
   Write-Output "ok $($check[0]): $Arch, PE subsystem $($h.Subsystem)"
 }
-if ((Get-Item -LiteralPath (Join-Path $Bin 'materialcraft.exe')).VersionInfo.ProductName -eq 'MaterialCraft Nightly') {
+if ((Get-Item -LiteralPath (Join-Path $Bin 'ae-material.exe')).VersionInfo.ProductName -eq 'AE-Material Nightly') {
   throw 'a nightly executable cannot be packaged as stable'
 }
 $Stage = Join-Path $TargetDir "windows-package\$Arch"
 Remove-Item -Recurse -Force $Stage -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $Stage | Out-Null
-Copy-Item (Join-Path $Bin 'materialcraft.exe'), (Join-Path $Bin 'materialcraft-cli.exe') $Stage
+Copy-Item (Join-Path $Bin 'ae-material.exe'), (Join-Path $Bin 'ae-material-cli.exe') $Stage
 
-& (Join-Path $PSScriptRoot 'sign.ps1') (Join-Path $Stage 'materialcraft.exe') (Join-Path $Stage 'materialcraft-cli.exe')
+& (Join-Path $PSScriptRoot 'sign.ps1') (Join-Path $Stage 'ae-material.exe') (Join-Path $Stage 'ae-material-cli.exe')
 
 # Stage documentation once so the MSI and portable ZIP carry the same notices and licences
 $DocumentationDirectory = Join-Path $Stage 'docs'
@@ -122,7 +122,7 @@ if ($env:CRAFT_FONTS_DIR) {
 }
 
 # ---- MSI ---------------------------------------------------------------------------------------
-$Msi = Join-Path $Dist "materialcraft-$Version-windows-$Arch.msi"
+$Msi = Join-Path $Dist "ae-material-$Version-windows-$Arch.msi"
 Invoke-Native 'wix build' {
   wix build (Join-Path $PSScriptRoot 'materialcraft.wxs') -arch $Arch `
     -d "Version=$MsiVersion" -d "BinDir=$Stage" -d "IconPath=$(Join-Path $Root 'assets\app-icon\materialcraft.ico')" `
@@ -136,12 +136,12 @@ Remove-Item -Force -ErrorAction SilentlyContinue ([IO.Path]::ChangeExtension($Ms
 & (Join-Path $PSScriptRoot 'sign.ps1') $Msi
 
 # ---- portable zip ------------------------------------------------------------------------------
-$Portable = Join-Path $TargetDir "windows-package\materialcraft-$Version-windows-$Arch-portable"
+$Portable = Join-Path $TargetDir "windows-package\ae-material-$Version-windows-$Arch-portable"
 Remove-Item -Recurse -Force $Portable -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $Portable | Out-Null
 Copy-Item (Join-Path $Stage '*.exe') $Portable
 Copy-Item -Recurse (Join-Path $DocumentationDirectory '*') $Portable
-$Zip = Join-Path $Dist "materialcraft-$Version-windows-$Arch-portable.zip"
+$Zip = Join-Path $Dist "ae-material-$Version-windows-$Arch-portable.zip"
 Remove-Item -Force $Zip -ErrorAction SilentlyContinue
 Compress-Archive -Path $Portable -DestinationPath $Zip
 
@@ -149,8 +149,8 @@ Compress-Archive -Path $Portable -DestinationPath $Zip
 # here; .github/workflows/windows-arm64.yml installs and runs it on ARM64 instead.
 $HostArch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant()
 if ($Arch -ne 'arm64' -or $HostArch -eq 'arm64') {
-  Invoke-Native 'materialcraft-cli --version' { & (Join-Path $Stage 'materialcraft-cli.exe') --version }
+  Invoke-Native 'ae-material-cli --version' { & (Join-Path $Stage 'ae-material-cli.exe') --version }
 } else {
-  Write-Output "skipping materialcraft-cli --version: an $Arch build doesn't run on this $HostArch machine"
+  Write-Output "skipping ae-material-cli --version: an $Arch build doesn't run on this $HostArch machine"
 }
 Get-Item $Msi, $Zip | Format-Table Name, Length

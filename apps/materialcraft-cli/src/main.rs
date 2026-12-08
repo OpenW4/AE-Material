@@ -1,4 +1,4 @@
-//! Headless MaterialCraft command line: inspect, script, cook, export and render packages, and serve agents over MCP or JSON lines. Never opens a window
+//! Headless AE-Material command line: inspect, script, cook, export and render packages, and serve agents over MCP or JSON lines. Never opens a window
 #![forbid(unsafe_code)]
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
@@ -10,27 +10,27 @@ use materialcraft_automation::{AuthorizedWorkspace, BridgeClient, Filesystem, He
 use serde_json::{Value, json};
 
 const USAGE: &str = "\
-materialcraft-cli: headless MaterialCraft
+ae-material-cli: headless AE-Material
 
 USAGE:
-  materialcraft-cli --version
-  materialcraft-cli info <project | material.mcmat | sample>
+  ae-material-cli --version
+  ae-material-cli info <project | material.mcmat | sample>
       JSON graph inspection, or the published interface of a .mcmat.
-  materialcraft-cli publish <project.sbs | project.mcraft> <out.mcmat> --graph <SBS-path | index>
+  ae-material-cli publish <project.sbs | project.mcraft> <out.mcmat> --graph <SBS-path | index>
       Publish the selected material graph with its reachable source dependencies.
-  materialcraft-cli commands [--filter <text>]
+  ae-material-cli commands [--filter <text>]
       List the engine commands (id, label, params).
-  materialcraft-cli nodes [--filter <text>] [--category <text>]
+  ae-material-cli nodes [--filter <text>] [--category <text>]
       List the node library (ids, ports, parameters).
-  materialcraft-cli run <input> <command-id> [params-json] [-o <out.sbs>]
+  ae-material-cli run <input> <command-id> [params-json] [-o <out.sbs>]
       Run one command and print its JSON result; -o saves the package.
-  materialcraft-cli batch <script.json>
+  ae-material-cli batch <script.json>
       Run [{\"id\", \"params\"}, ...] or {\"open\": <input>, \"steps\": [...], \"save\": <out.sbs>}.
-  materialcraft-cli new <template> <out.sbs> [--size <px>] [--name <name>]
+  ae-material-cli new <template> <out.sbs> [--size <px>] [--name <name>]
       A new package with one graph from a template (empty, pbr, atomics).
-  materialcraft-cli cook <input> [--graph <graph>] [--set <id>=<value>]... [--input <id>=<image>]... [--preset <name>] [--size <px|WxH>] [--full]
+  ae-material-cli cook <input> [--graph <graph>] [--set <id>=<value>]... [--input <id>=<image>]... [--preset <name>] [--size <px|WxH>] [--full]
       Print the published outputs, sizes and means for a material, or an authoring graph inspection.
-  materialcraft-cli export <input> <dir> [--graph <SBS path or index>] [--set <input>=<value>]... [--format <ext>]
+  ae-material-cli export <input> <dir> [--graph <SBS path or index>] [--set <input>=<value>]... [--format <ext>]
                    [--depth 8|16|32] [--size <px|WxH>] [--pattern <p>] [--profile maps|materialx]
                    [--preset <name>] [--input <id>=<image>]...
       Write output images, or material.mtlx and its baked textures with --profile materialx.
@@ -38,23 +38,23 @@ USAGE:
       --graph-path <SBS path> selects a literal path, including numeric names, instead of --graph.
       Named profiles choose their own format and filenames; omit --format and --pattern.
       --displacement-scale <units> scales signed MaterialX displacement (default 1).
-  materialcraft-cli render <input> <out.png> [--size <W>x<H>] [--view 3d|2d] [--scene <id>] [--node <id>]
+  ae-material-cli render <input> <out.png> [--size <W>x<H>] [--view 3d|2d] [--scene <id>] [--node <id>]
                    [--yaw <deg>] [--pitch <deg>] [--graph <index>] [--set <input>=<value>]... [--full]
                    [--tiling <n>] [--hq [--displacement <radii>]]
       Render the material on a 3D scene (rounded_cube, cube, sphere, cylinder, plane, torus,
       material_ball), or one node's output (--view 2d), to PNG. No GPU needed. The height output
       raises the surface; --hq is a beauty render with a finer mesh, ambient occlusion and a key light.
-  materialcraft-cli mcp [--headless] [--when-closed launch|headless|error] [--read-root <dir>] [--write-root <dir>]
-      MCP server on stdio. While ArtCraft Launcher > Settings > AI agents lets agents use MaterialCraft
+  ae-material-cli mcp [--headless] [--when-closed launch|headless|error] [--read-root <dir>] [--write-root <dir>]
+      MCP server on stdio. While ArtCraft Launcher > Settings > AI agents lets agents use AE-Material
       (the suite's AI-MCP flag), each tool call goes to the open window, found by itself: no port or
       token to configure. Its files are opened and saved only in the agent folders of Edit > Preferences
-      > AI Agents (Documents/ArtCraft/Agents/MaterialCraft by default; the roots, when given, replace
-      them). While MaterialCraft is closed, that page's choice (or --when-closed) decides: open it, work
+      > AI Agents (Documents/OpenW4/Agents/AE-Material by default; the roots, when given, replace
+      them). While AE-Material is closed, that page's choice (or --when-closed) decides: open it, work
       without a window, or report an error. Otherwise, and with --headless, a session without a window,
       with file access only below the roots. --automation-read-root / --automation-write-root are the
       same as --read-root / --write-root (mcp and serve). `--bridge <port> [--token <token>]` (drive
-      `materialcraft --control <port>`) is deprecated and goes away in the next release.
-  materialcraft-cli serve [--port <port>] [--read-root <dir>] [--write-root <dir>]
+      `ae-material --control <port>`) is deprecated and goes away in the next release.
+  ae-material-cli serve [--port <port>] [--read-root <dir>] [--write-root <dir>]
       JSON lines ({\"id\",\"method\",\"params\"}) on stdio, or on 127.0.0.1:<port> with a token.
 
 <input> is an .sbs, .mcraft, .mcmat or `sample` (the built-in atomic sample). Packages save as native SBS. --set gives a graph input a value
@@ -148,9 +148,9 @@ fn version() -> String {
     let short = sha.get(..7).unwrap_or(sha);
     let date = env!("MATERIALCRAFT_BUILD_DATE");
     if short.is_empty() {
-        format!("materialcraft-cli {}", materialcraft_engine::VERSION)
+        format!("ae-material-cli {}", materialcraft_engine::VERSION)
     } else {
-        format!("materialcraft-cli {} ({short} {date})", materialcraft_engine::VERSION)
+        format!("ae-material-cli {} ({short} {date})", materialcraft_engine::VERSION)
     }
 }
 
@@ -233,7 +233,7 @@ fn nightly_protocol_argument(args: &[String]) -> Option<&str> {
 fn main() {
     let raw: Vec<String> = std::env::args().skip(1).collect();
     if let Some(argument) = nightly_protocol_argument(&raw) {
-        eprintln!("materialcraft-cli: {argument} is the MaterialCraft Nightly GUI's protocol; this tool has no such channel");
+        eprintln!("ae-material-cli: {argument} is the AE-Material Nightly GUI's protocol; this tool has no such channel");
         std::process::exit(2);
     }
     let code = match raw.first().map(String::as_str) {
@@ -248,7 +248,7 @@ fn main() {
         Some(cmd) => match parse(cmd, raw.get(1..).unwrap_or(&[])).and_then(|a| run(cmd, &a)) {
             Ok(()) => 0,
             Err(e) => {
-                eprintln!("materialcraft-cli: {e}");
+                eprintln!("ae-material-cli: {e}");
                 1
             }
         },
@@ -400,9 +400,9 @@ fn run(cmd: &str, a: &Args) -> Result<(), String> {
                     let listener = rpc::bind_tcp(port).map_err(|e| e.to_string())?;
                     let addr = listener.local_addr().map_err(|e| e.to_string())?;
                     let (token, file) = server_token(addr.port()).map_err(|e| e.to_string())?;
-                    eprintln!("materialcraft-cli: serving JSON lines on {addr}");
+                    eprintln!("ae-material-cli: serving JSON lines on {addr}");
                     if let Some(f) = &file {
-                        eprintln!("materialcraft-cli: token in {}", f.display());
+                        eprintln!("ae-material-cli: token in {}", f.display());
                     }
                     rpc::serve_listener(listener, h, token).map_err(|e| e.to_string())?;
                 }
@@ -415,12 +415,12 @@ fn run(cmd: &str, a: &Args) -> Result<(), String> {
 }
 
 /// What `--bridge` says on stderr while it still works.
-const BRIDGE_DEPRECATED: &str = "materialcraft-cli: `mcp --bridge` is deprecated and goes away in the next release: turn on ArtCraft Launcher > Settings > AI agents for MaterialCraft and run plain `materialcraft-cli mcp`, which finds the open window by itself";
+const BRIDGE_DEPRECATED: &str = "ae-material-cli: `mcp --bridge` is deprecated and goes away in the next release: turn on ArtCraft Launcher > Settings > AI agents for AE-Material and run plain `ae-material-cli mcp`, which finds the open window by itself";
 
 /// How `mcp` serves.
 #[derive(Debug, PartialEq)]
 enum McpMode {
-    /// An app started with `materialcraft --control <port>` (deprecated)
+    /// An app started with `ae-material --control <port>` (deprecated)
     Bridge(u16),
     /// The open window while agents may use it, otherwise headless, with the closed-app override
     Live(Option<WhenAppClosed>),
@@ -445,7 +445,7 @@ fn mcp_mode(a: &Args, window: bool) -> Result<McpMode, String> {
     }
     if when_closed.is_some() {
         return Err(
-            "--when-closed decides what happens while MaterialCraft is closed, and this session works without a window (--headless, or no AI-MCP flag in ArtCraft's flags)"
+            "--when-closed decides what happens while AE-Material is closed, and this session works without a window (--headless, or no AI-MCP flag in ArtCraft's flags)"
                 .into(),
         );
     }
@@ -462,7 +462,7 @@ fn window_reachable() -> bool {
 /// closed-app override, the app beside this CLI to start, and the command's roots for a session
 /// without the window.
 fn live_config(a: &Args, when_closed: Option<WhenAppClosed>) -> Result<materialcraft_automation::live::LiveConfig, String> {
-    let dir = agents::settings_dir().ok_or("can't find MaterialCraft's settings folder (no home folder; set MATERIALCRAFT_DATA_DIR)")?;
+    let dir = agents::settings_dir().ok_or("can't find AE-Material's settings folder (no home folder; set AE_MATERIAL_DATA_DIR)")?;
     // As a headless `mcp` always did: roots that can't be opened stop the start, before the server
     // answers anything, rather than at the first call that would fall back to them.
     workspace(a)?;

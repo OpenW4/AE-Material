@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>AE-Material</title>
+  <rect width="512" height="512" rx="112" fill="#201c3a"/>
+  <polygon fill="#78e0d2" points="96,208 256,116 416,208 256,300"/>
+  <polygon fill="#40b3ad" points="96,246 256,338 416,246 416,276 256,368 96,276"/>
+  <polygon fill="#258b94" points="96,314 256,406 416,314 416,344 256,436 96,344"/>
+</svg>
